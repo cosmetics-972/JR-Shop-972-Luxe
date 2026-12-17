@@ -692,5 +692,58 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <p><strong>Retrait :</strong> après confirmation de votre commande en message privé. Lieu : JR Cosmetics, 97232 Main Propre. Frais de préparation / livraison : 12 € hors site.</p>
 <p style="text-align:center;font-weight:bold">Commande et confirmation : message privé</p>
 </section>
+<!-- JR-CATEGORIES-V1 -->
+<style>
+#jr-catbar{position:sticky;top:0;z-index:9999;display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:10px 12px;background:#fff0f5;border-bottom:2px solid #d6336c}
+#jr-catbar::-webkit-scrollbar{display:none}
+#jr-catbar button{flex:0 0 auto;cursor:pointer;font:inherit;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;border:1.5px solid #d6336c;background:transparent;color:#7a1038;white-space:nowrap}
+#jr-catbar button.jr-on{background:#d6336c;color:#ffffff;border-color:#d6336c}
+#jr-catbar .jr-n{opacity:.75;font-weight:400;font-size:13px}
+</style>
+<script>
+(function(){
+function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+var cards=[].slice.call(document.querySelectorAll(".jr-card,.card,.watch-card,.preorder-card"));
+var seen={},counts={tout:0,sacs:0,montres:0,sacoche:0,ensembles:0,precommande:0};
+cards.forEach(function(c){
+  var h=c.querySelector("h1,h2,h3,h4");
+  var title=norm(h?h.textContent:"").replace(/\s+/g," ").trim();
+  if(title&&seen[title]){c.setAttribute("data-jr-dup","1");c.style.display="none";return;}
+  if(title)seen[title]=1;
+  var t=norm(c.textContent),cat;
+  if(/ensemble|3 pieces/.test(t))cat="ensembles";
+  else if(/sacoche|pochette|bandouliere|lunettes|portefeuille|bracelet|collier|boucles|ceinture/.test(t))cat="sacoche";
+  else if(/montre/.test(t))cat="montres";
+  else if(/cabas|\bsacs?\b/.test(t))cat="sacs";
+  else cat="sacoche";
+  c.setAttribute("data-jr-cat",cat);
+  if(/precommande/.test(t))c.setAttribute("data-jr-pre","1");
+  counts.tout++;counts[cat]++;if(c.getAttribute("data-jr-pre"))counts.precommande++;
+});
+var labels=[["tout","Tout"],["sacs","Sacs & Cabas"],["montres","Montres"],["sacoche","Sacoche & Accessoires"],["ensembles","Ensembles"],["precommande","Précommande"]];
+var bar=document.createElement("nav");bar.id="jr-catbar";bar.setAttribute("aria-label","Catégories");
+labels.forEach(function(pair){
+  var key=pair[0];if(key!=="tout"&&!counts[key])return;
+  var b=document.createElement("button");b.type="button";b.setAttribute("data-jr-filter",key);
+  b.innerHTML=pair[1]+' <span class="jr-n">('+counts[key]+")</span>";
+  if(key==="tout"){b.className="jr-on";b.setAttribute("aria-pressed","true");}
+  b.addEventListener("click",function(){
+    bar.querySelectorAll("button").forEach(function(x){x.classList.remove("jr-on");x.setAttribute("aria-pressed","false");});
+    b.classList.add("jr-on");b.setAttribute("aria-pressed","true");
+    var first=null;
+    cards.forEach(function(c){
+      if(c.getAttribute("data-jr-dup")){c.style.display="none";return;}
+      var show=key==="tout"||c.getAttribute("data-jr-cat")===key||(key==="precommande"&&c.getAttribute("data-jr-pre")==="1");
+      c.style.display=show?"":"none";
+      if(show&&!first)first=c;
+    });
+    if(first&&key!=="tout"){var y=first.getBoundingClientRect().top+window.pageYOffset-72;window.scrollTo({top:y,behavior:"smooth"});}
+  });
+  bar.appendChild(b);
+});
+document.body.insertBefore(bar,document.body.firstChild);
+})();
+</script>
+<!-- /JR-CATEGORIES-V1 -->
 </body>
 </html>
